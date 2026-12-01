@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+        }
+
+        .employee {
+            padding: 15px;
+            border: 1px solid gray;
+            margin: 10px;
+            width: 350px;
+        }
+
+        button {
+            padding: 7px 15px;
+            cursor: pointer;
+        }
+
+        .active {
+            color: green;
+        }
+
+        .inactive {
+            color: red;
+        }
+
+        #error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Employee Status Dashboard</h2>
+
+    <p id="error"></p>
+
+    <div id="employees"></div>
+
+    <script>
+
+        let employees = [];
+        function loadEmployees() {
+
+            let xhr = new XMLHttpRequest();
+
+            xhr.open(
+                "GET",
+                "http://localhost:3002/employees",
+                true
+            );
+
+            xhr.onload = function() {
+
+                if (xhr.status === 200) {
+
+                    employees = JSON.parse(xhr.responseText);
+
+                    displayEmployees();
+
+                } else {
+
+                    document.getElementById("error").innerText =
+                        "Failed to load employees";
+
+                }
+
+            };
+
+            xhr.onerror = function() {
+                document.getElementById("error").innerText =
+                    "Network error";
+            };
+
+            xhr.send();
+
+        }
+        function displayEmployees() {
+
+            let container =
+                document.getElementById("employees");
+
+            container.innerHTML = "";
+
+            employees.forEach(function(emp) {
+                let div = document.createElement("div");
+                div.className = "employee";
+
+                div.innerHTML = `
+                    <h3>${emp.name}</h3>
+
+                    <p>
+                        Status:
+                        <span class="${emp.status}">
+                            ${emp.status}
+                        </span>
+                    </p>
+
+                    <button onclick="toggleStatus(${emp.id})">
+                        Toggle Status
+                    </button>
+                `;
+
+                container.appendChild(div);
+
+            });
+
+        }
+
+        function toggleStatus(id) {
+
+            let emp = employees.find(e => e.id === id);
+
+            let oldStatus = emp.status;
+
+            let newStatus =
+                oldStatus === "active" ? "inactive" : "active";
+
+            emp.status = newStatus;
+
+            displayEmployees();
+
+            let xhr = new XMLHttpRequest();
+
+            xhr.open(
+                "PATCH",
+                "http://localhost:3002/employees/" + id,
+                true
+            );
+
+            xhr.setRequestHeader(
+                "Content-Type",
+                "application/json"
+            );
+
+            xhr.onload = function() {
+
+                if (xhr.status >= 200 && xhr.status < 300) {
+
+                    document.getElementById("error").innerText = "";
+
+                } else {
+
+                    emp.status = oldStatus;
+
+                    displayEmployees();
+
+                    document.getElementById("error").innerText =
+                        "Update failed! Status reverted.";
+
+                }
+
+            };
+
+            xhr.onerror = function() {
+
+                emp.status = oldStatus;
+
+                displayEmployees();
+
+                document.getElementById("error").innerText =
+                    "Network error! Status reverted.";
+
+            };
+
+            xhr.send(JSON.stringify({
+                status: newStatus
+            }));
+
+        }
+        loadEmployees();
+
+    </script>
+
+</body>
+</html>

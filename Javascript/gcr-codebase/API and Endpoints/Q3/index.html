@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Manager</title>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+        }
+
+        li {
+            margin: 15px;
+            padding: 10px;
+            border: 1px solid gray;
+        }
+
+        select {
+            padding: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Task Manager</h2>
+
+    <label>Filter Tasks:</label>
+
+    <select id="filter">
+
+        <option value="all">All Tasks</option>
+
+        <option value="low">Low Priority</option>
+
+        <option value="medium">Medium Priority</option>
+
+        <option value="high">High Priority</option>
+
+        <option value="completed">Completed</option>
+
+    </select>
+
+    <ul id="taskList"></ul>
+
+    <p id="message"></p>
+
+    <script>
+
+        function loadTasks() {
+
+            let filter = $("#filter").val();
+
+            let params = {};
+
+            if (filter === "completed") {
+
+                params.completed = true;
+
+            } else if (filter !== "all") {
+
+                params.priority = filter;
+
+            }
+
+            $.ajax({
+
+                url: "http://localhost:3003/tasks",
+
+                method: "GET",
+
+                data: params,
+
+                success: function(tasks) {
+
+                    $("#taskList").empty();
+
+                    if (tasks.length === 0) {
+
+                        $("#message").text("No tasks found");
+
+                        return;
+
+                    }
+
+                    $("#message").text("");
+
+                    tasks.forEach(function(task) {
+
+                        let li = $("<li>");
+
+                        let checkbox = $("<input>", {
+                            type: "checkbox",
+                            checked: task.completed
+                        });
+
+                        let title = $("<span>").text(
+                            " " + task.title +
+                            " (" + task.priority + ")"
+                        );
+
+                        li.append(checkbox, title);
+
+                        $("#taskList").append(li);
+
+                        checkbox.change(function() {
+
+                            let newStatus = $(this).prop("checked");
+
+                            let oldStatus = task.completed;
+
+                            $.ajax({
+
+                                url: "http://localhost:3003/tasks/" + task.id,
+
+                                method: "PATCH",
+
+                                contentType: "application/json",
+
+                                data: JSON.stringify({
+                                    completed: newStatus
+                                }),
+
+                                error: function() {
+
+                                    checkbox.prop("checked", oldStatus);
+
+                                    $("#message").text(
+                                        "Task update failed"
+                                    );
+
+                                }
+
+                            });
+
+                        });
+
+                    });
+
+                },
+
+                error: function() {
+
+                    $("#message").text("Error loading tasks");
+
+                }
+
+            });
+
+        }
+
+        $("#filter").change(function() {
+
+            loadTasks();
+
+        });
+        loadTasks();
+
+    </script>
+
+</body>
+</html>

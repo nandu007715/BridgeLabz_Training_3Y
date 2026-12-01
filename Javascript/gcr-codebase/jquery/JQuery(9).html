@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Multiple jQuery Versions</title>
+</head>
+<body>
+
+<h1>Dashboard</h1>
+<h2>Carousel</h2>
+<div id="slider">Slide 1</div>
+<button id="next">Next Slide</button>
+
+<h2>Dashboard Widgets</h2>
+
+<div class="widget" title="Sales information">Sales Widget</div>
+<div class="widget" title="Student information">Student Widget</div>
+<div class="widget" title="Employee information">Employee Widget</div>
+<div class="widget" title="Customer information">Customer Widget</div>
+<div class="widget" title="Finance information">Finance Widget</div>
+
+<button id="open">Open Notification</button>
+
+<div id="modal" style="display:none; background:lightblue; padding:20px;">
+    <h2>New Notification!</h2>
+    <button id="close">Close</button>
+</div>
+
+<style>
+    .widget {
+        padding: 15px;
+        margin: 10px;
+        border: 1px solid black;
+        cursor: pointer;
+    }
+
+    .active {
+        background: beige;
+    }
+</style>
+
+<!-- jQuery Version 1 -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script>
+    var jq1 = jQuery.noConflict(true);
+</script>
+
+<!-- jQuery Version 2 -->
+<script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+
+<script>
+    var jq2 = jQuery.noConflict(true);
+</script>
+
+<script src="JQuery(9).js"></script>
+</body>
+</html>

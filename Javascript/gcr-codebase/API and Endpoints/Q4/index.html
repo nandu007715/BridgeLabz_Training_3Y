@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Multi API Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+        }
+
+        .card {
+            border: 1px solid gray;
+            padding: 25px;
+            width: 150px;
+            text-align: center;
+        }
+
+        h1 {
+            color: blue;
+        }
+
+        #warning {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Multi API Dashboard</h2>
+
+    <p id="warning"></p>
+
+    <div class="container">
+
+        <div class="card">
+            <h3>Total Users</h3>
+            <h1 id="users">Loading...</h1>
+        </div>
+
+        <div class="card">
+            <h3>Total Orders</h3>
+            <h1 id="orders">Loading...</h1>
+        </div>
+
+        <div class="card">
+            <h3>Total Products</h3>
+            <h1 id="products">Loading...</h1>
+        </div>
+
+    </div>
+
+
+    <script>
+
+        Promise.all([
+
+            fetch("http://localhost:3004/users"),
+
+            fetch("http://localhost:3004/orders"),
+
+            fetch("http://localhost:3004/products")
+
+        ])
+
+        .then(function(responses) {
+
+            responses.forEach(function(response) {
+
+                if (!response.ok) {
+                    throw new Error("API failed");
+                }
+
+            });
+
+            return Promise.all(
+                responses.map(response => response.json())
+            );
+
+        })
+        .then(function(data) {
+
+            let users = data[0];
+
+            let orders = data[1];
+
+            let products = data[2];
+
+            document.getElementById("users").innerText =
+                users.length;
+
+            document.getElementById("orders").innerText =
+                orders.length;
+
+            document.getElementById("products").innerText =
+                products.length;
+
+        })
+
+        .catch(function(error) {
+
+            document.getElementById("warning").innerText =
+                "Some data could not be loaded.";
+
+            console.log(error);
+        });
+
+    </script>
+
+</body>
+</html>

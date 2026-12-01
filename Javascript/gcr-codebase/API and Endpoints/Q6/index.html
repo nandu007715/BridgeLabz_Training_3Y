@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Registration</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+        }
+
+        input {
+            padding: 10px;
+            width: 250px;
+            margin: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+
+        #message {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>User Registration Form</h2>
+
+    <form id="registerForm">
+
+        <input
+            type="text"
+            id="name"
+            placeholder="Enter Name"
+            required
+        >
+
+        <br>
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter Email"
+            required
+        >
+        <br>
+        <button type="submit">Register</button>
+
+    </form>
+
+    <p id="message"></p>
+    <script>
+        const API = "http://localhost:3006/users";
+        document.getElementById("registerForm")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            let name = document.getElementById("name").value.trim();
+            let email = document.getElementById("email").value.trim().toLowerCase();
+            let message = document.getElementById("message");
+
+            try {
+                message.innerText = "Checking email...";
+                let response = await axios.get(API, {
+                    params: {
+                        email: email
+                    }
+
+                });
+
+                if (response.data.length > 0) {
+
+                    message.innerText =
+                        "Email already registered.";
+
+                    return;
+
+                }
+                let newUser = {
+                    name: name,
+                    email: email
+
+                };
+                await axios.post(API, newUser);
+                message.innerText =
+                    "Registration successful!";
+                document.getElementById("registerForm").reset();
+
+            }
+
+            catch(error) {
+
+                message.innerText =
+                    "Error during registration.";
+
+                console.log(error);
+            }
+        });
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live Product Search</title>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+        }
+
+        input {
+            padding: 10px;
+            width: 300px;
+        }
+
+        .product {
+            border: 1px solid gray;
+            padding: 10px;
+            margin: 10px;
+            display: flex;
+            gap: 20px;
+            width: 350px;
+        }
+
+        img {
+            width: 80px;
+            height: 80px;
+        }
+
+        #loading {
+            display: none;
+            color: blue;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Real-Time Product Search</h2>
+    <input type="text" id="search"
+           placeholder="Search products...">
+
+    <p id="loading">Loading...</p>
+    <div id="results"></div>
+
+    <script>
+
+        $(document).ready(function() {
+            function searchProducts(value) {
+                $("#loading").show();
+
+                $.ajax({
+
+                    url: "http://localhost:3001/products",
+
+                    method: "GET",
+
+                    data: {
+                        q: value
+                    },
+
+                    success: function(products) {
+
+                        $("#results").empty();
+
+                        if (products.length === 0) {
+
+                            $("#results").html(
+                                "<h3>No products found</h3>"
+                            );
+
+                        } else {
+
+                            $.each(products, function(index, product) {
+
+                                $("#results").append(`
+                                    <div class="product">
+
+                                        <img src="${product.image}"
+                                             alt="${product.name}">
+
+                                        <div>
+                                            <h3>${product.name}</h3>
+                                            <p>Price: ₹${product.price}</p>
+                                        </div>
+
+                                    </div>
+                                `);
+
+                            });
+
+                        }
+
+                    },
+
+                    error: function() {
+                        $("#results").html("Error loading products");
+                    },
+
+                    complete: function() {
+                        $("#loading").hide();
+                    }
+                });
+
+            }
+            $("#search").on("input", function() {
+
+                let value = $(this).val();
+
+                searchProducts(value);
+
+            });
+
+            searchProducts("");
+        });
+    </script>
+
+</body>
+</html>
